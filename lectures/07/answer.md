@@ -4,20 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：EYJJQY52GB3G4
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-11-30T12:48:13.559000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 Using model: us.amazon.nova-lite-v1:0
+2026-11-30T12:48:16.155000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 Bedrock response: {"output": {"message": {"content": [{"text": "\"Bedrock Chatbot\" という用語は、特に特定の製品やサービスを指すものとして広く認識されているわけではありませんが、いくつかの解釈の仕方があります。\n\n1. **AWS Bedrock**: Amazon Web Services (AWS) が提供するサービスで、機械学習モデルを開発・デプロイするためのプラットフォームです。もし \"Bedrock Chatbot\" というものが存在するとすれば、AWS Bedrock を利用して構築されたチャットボットを指す可能性があります。これは、自然言語処理や対話型AIのモデルを簡単にデプロイできるようにするツールやサービスのことです。\n\n2. **一般的な用語**: もし \"Bedrock Chatbot\" が一般的な用語として使われている場合、それはおそらくチャットボットの基盤技術や基盤フレームワークを指すでしょう。この場合、Chatbot の開発における基礎となる重要な技術やコンポーネントを指すかもしれません。\n\n3. **特定の製品名**: 場合によっては、特定の企業や開発者が独自の製品として \"Bedrock Chatbot\" と呼ぶこともあります。その場合は、その製品の詳細や機能について、その製品を開発・販売している企業から直接情報を得る必要があります。\n\nもし具体的な製品やサービスに関する情報が必要な場合は、開発元や提供元の企業のウェブサイトや公式ドキュメントを参照することをお勧めします。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 8, "outputTokens": 307, "totalTokens": 315, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T12:48:16.160000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 REPORT RequestId: 9d632284-d4fb-4921-a514-7dbd513ab836       Duration: 4340.85 ms    Billed Duration: 4713 ms        Memory Size: 128 MB     Max Memory Used: 91 MB  Init Duration: 371.31 ms
+2026-11-30T12:48:40.952000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 Using model: us.amazon.nova-lite-v1:0
+2026-11-30T12:48:44.091000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 Bedrock response: {"output": {"message": {"content": [{"text": "チャットボットの仕組みは多岐にわたり、その複雑さはチャットボットの目的、機能、開発プラットフォームによって大きく異なります。以下に一般的なチャットボットの仕組みをいくつか紹介します。\n\n### 1. 自然言語処理 (NLP)\nチャットボットはユーザーからのテキスト入力を自然言語処理技術を使って理解します。これには主に以下のステップが含まれます：\n\n- **テキスト解析**: ユーザーの入力を単語やフレーズに分解します。\n- **意図認識**: ユーザーの意図や質問の種類を特定します（例：情報の問い合わせ、商品の検索など）。\n- **エンティティ認識**: ユーザーの入力から重要な情報（例：製品名、日付、場所など）を抽出します。\n\n### 2. 意図と応答の生成\n意図とエンティティを理解した後、チャットボットは以下のステップで適切な応答を生成します：\n\n- **応答生成**: 意図と抽出されたエンティティに基づいて適切な応答を生成します。これは事前に定義された応答パターンから作ることも、機械学習モデルを使って動的に生成することもできます。\n- **対話管理**: 会話のコンテキストを管理し、前の応答と現在の入力の関係を考慮して適切な応答を生成します。\n\n### 3. 機械学習とデータ駆動型アプローチ\n高度なチャットボットは機械学習モデルを利用して、より自然で人間らしい会話を実現します。\n\n- **トレーニングデータ**: チャットボットは多くの会話データを使ってトレーニングされます。これにより、多様なユーザーの入力に適切に対応できるようになります。\n- **モデルの学習**: データを使って学習モデルを訓練し、意図認識や応答生成を改善します。\n- **継続的な学習**: ユーザーからのフィードバックや新たなデータを使って、モデルを継続的に改善します。\n\n### 4. プラットフォームとツール\nチャットボットは様々なプラットフォームやツールを使って開発・デプロイされます。\n\n- **開発フレームワーク**: Dialogflow、"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 335, "outputTokens": 512, "totalTokens": 847, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T12:48:44.100000+00:00 2026/11/30/[$LATEST]6d5d8834248444a484a3772f259f22f8 REPORT RequestId: b0279943-6eb7-46bb-8f4d-baebcc41d17b       Duration: 3148.10 ms    Billed Duration: 3149 ms        Memory Size: 128 MB     Max Memory Used: 91 MB
 ```
 
 - 気づき・疑問：
@@ -54,7 +105,7 @@
 
 ### 発展2 の記録
 
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
+<!-- 発展2 まで進めたら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
 - 2-1 判断の基準（Green を出す前に決めたもの）：
 - 2-1 Green の変更：
