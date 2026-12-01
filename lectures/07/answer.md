@@ -77,7 +77,7 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎
+- どこまで進んだか：発展1
 - やったこと：ログイン後の画面で質問への回答を確認し、未ログイン時のAPIの応答、Lambdaのログ、構成、Bedrockの料金を調べて月額を試算した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 動作：2026-11-30 12:48 UTCごろ、ログイン後の画面で質問への回答を確認した。Lambdaログではモデル `us.amazon.nova-lite-v1:0` による2回の応答があり、1回目は入力8・出力307トークン、実行時間4340.85 ms、2回目は入力335・出力512トークン、実行時間3148.10 msだった。2回目は `stopReason: "max_tokens"` で回答が途中で切れた。
@@ -91,21 +91,23 @@
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：`terraform.tfvars` の `model_id` をNova LiteからNova Microに変更し、同じ質問への回答を比較した。
+- plan の差分（最後の行と、変わるリソース）：`Plan: 0 to add, 1 to change, 0 to destroy.`。`aws_lambda_function.chat` がin-placeで更新され、環境変数 `MODEL_ID` が `us.amazon.nova-lite-v1:0` から `us.amazon.nova-micro-v1:0` に変わった。
+- 変更の前後の結果（同じ質問での違い）：「Bedrock Chatbotって何ですか？」で比較した。Liteは3つの解釈を番号付きで説明し、Microは特定の製品名とは限らないことと、チャットボット一般の仕組みを文章で説明した。変更後のログで `Using model: us.amazon.nova-micro-v1:0` を確認した。
+- 戻し方と、戻した結果：`model_id` をNova Liteに戻し、planで `MODEL_ID` のMicroからLiteへの更新（`Plan: 0 to add, 1 to change, 0 to destroy.`）を確認して適用した。一番新しい実行のログで `Using model: us.amazon.nova-lite-v1:0` を確認した。最後に `terraform plan` を実行し、`No changes. Your infrastructure matches the configuration.` と表示された。
+
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：Gemini APIの `gemini-3.5-flash-lite`。
+- API の仕様（認証・リクエストとレスポンスの形）：`generateContent` にPOSTし、APIキーを `x-goog-api-key` ヘッダーで渡した。リクエストは `contents` に発言を入れ、会話履歴の `assistant` はGemini向けの `model` に変換した。回答は `candidates[0].content.parts[0].text` から取り出し、画面には従来と同じ形式で返した。
+- API キーの渡し方：キーをSecrets Managerの `simplechat/gemini-api-key` に保存した。LambdaにはシークレットのARNと、そのシークレットだけを読む `secretsmanager:GetSecretValue` 権限を設定し、実行時にキーを取得した。キーの値はTerraformやGitに書いていない。
+- 観測した失敗と、その原因・修正の根拠：APIの呼び出しエラーは観測しなかった。ただし、回答にはRAGや社内データ連携など、このアプリに実装されたとは確認していない機能への言及があったため、動作確認の結果としてそれらを実装済みとは記録しなかった。
+- 動作の結果（Lambda のログなど）：Codespaceからの最小リクエストで回答が返った。アプリでも質問への回答と、続く質問への3行の要約が返った。ログで `Using model: gemini-3.5-flash-lite` を確認した。1回目は入力9・出力559トークン、2回目は入力581・出力72トークンだった。
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：Gemini対応のコードとTerraform設定を戻し、`model_id` を `us.amazon.nova-lite-v1:0` に戻した。planは `Plan: 0 to add, 1 to change, 1 to destroy.` で、Lambdaの更新とGemini用IAMポリシーの削除を確認して適用した。質問後のログで `Using model: us.amazon.nova-lite-v1:0` を確認し、最後の `terraform plan` は `No changes.` だった。
+
 
 ### 発展2 の記録
 
@@ -129,6 +131,7 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：後で行う（予定の時期：2026年12月2日）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット <STATE_BUCKET> を削除しました。
+
