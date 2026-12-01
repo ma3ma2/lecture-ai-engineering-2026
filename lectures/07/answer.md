@@ -77,7 +77,7 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎
+- どこまで進んだか：実装
 - やったこと：ログイン後の画面で質問への回答を確認し、未ログイン時のAPIの応答、Lambdaのログ、構成、Bedrockの料金を調べて月額を試算した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 動作：2026-11-30 12:48 UTCごろ、ログイン後の画面で質問への回答を確認した。Lambdaログではモデル `us.amazon.nova-lite-v1:0` による2回の応答があり、1回目は入力8・出力307トークン、実行時間4340.85 ms、2回目は入力335・出力512トークン、実行時間3148.10 msだった。2回目は `stopReason: "max_tokens"` で回答が途中で切れた。
@@ -91,10 +91,11 @@
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：`terraform.tfvars` の `model_id` をNova LiteからNova Microに変更し、同じ質問への回答を比較した。
+- plan の差分（最後の行と、変わるリソース）：`Plan: 0 to add, 1 to change, 0 to destroy.`。`aws_lambda_function.chat` がin-placeで更新され、環境変数 `MODEL_ID` が `us.amazon.nova-lite-v1:0` から `us.amazon.nova-micro-v1:0` に変わった。
+- 変更の前後の結果（同じ質問での違い）：「Bedrock Chatbotって何ですか？」で比較した。Liteは3つの解釈を番号付きで説明し、Microは特定の製品名とは限らないことと、チャットボット一般の仕組みを文章で説明した。変更後のログで `Using model: us.amazon.nova-micro-v1:0` を確認した。
+- 戻し方と、戻した結果：`model_id` をNova Liteに戻し、planで `MODEL_ID` のMicroからLiteへの更新（`Plan: 0 to add, 1 to change, 0 to destroy.`）を確認して適用した。一番新しい実行のログで `Using model: us.amazon.nova-lite-v1:0` を確認した。最後に `terraform plan` を実行し、`No changes. Your infrastructure matches the configuration.` と表示された。
+
 
 ### 発展1 の記録
 
