@@ -77,7 +77,7 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：実装
+- どこまで進んだか：発展1
 - やったこと：ログイン後の画面で質問への回答を確認し、未ログイン時のAPIの応答、Lambdaのログ、構成、Bedrockの料金を調べて月額を試算した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 動作：2026-11-30 12:48 UTCごろ、ログイン後の画面で質問への回答を確認した。Lambdaログではモデル `us.amazon.nova-lite-v1:0` による2回の応答があり、1回目は入力8・出力307トークン、実行時間4340.85 ms、2回目は入力335・出力512トークン、実行時間3148.10 msだった。2回目は `stopReason: "max_tokens"` で回答が途中で切れた。
@@ -101,12 +101,13 @@
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：Gemini APIの `gemini-3.5-flash-lite`。
+- API の仕様（認証・リクエストとレスポンスの形）：`generateContent` にPOSTし、APIキーを `x-goog-api-key` ヘッダーで渡した。リクエストは `contents` に発言を入れ、会話履歴の `assistant` はGemini向けの `model` に変換した。回答は `candidates[0].content.parts[0].text` から取り出し、画面には従来と同じ形式で返した。
+- API キーの渡し方：キーをSecrets Managerの `simplechat/gemini-api-key` に保存した。LambdaにはシークレットのARNと、そのシークレットだけを読む `secretsmanager:GetSecretValue` 権限を設定し、実行時にキーを取得した。キーの値はTerraformやGitに書いていない。
+- 観測した失敗と、その原因・修正の根拠：APIの呼び出しエラーは観測しなかった。ただし、回答にはRAGや社内データ連携など、このアプリに実装されたとは確認していない機能への言及があったため、動作確認の結果としてそれらを実装済みとは記録しなかった。
+- 動作の結果（Lambda のログなど）：Codespaceからの最小リクエストで回答が返った。アプリでも質問への回答と、続く質問への3行の要約が返った。ログで `Using model: gemini-3.5-flash-lite` を確認した。1回目は入力9・出力559トークン、2回目は入力581・出力72トークンだった。
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：Gemini対応のコードとTerraform設定を戻し、`model_id` を `us.amazon.nova-lite-v1:0` に戻した。planは `Plan: 0 to add, 1 to change, 1 to destroy.` で、Lambdaの更新とGemini用IAMポリシーの削除を確認して適用した。質問後のログで `Using model: us.amazon.nova-lite-v1:0` を確認し、最後の `terraform plan` は `No changes.` だった。
+
 
 ### 発展2 の記録
 
